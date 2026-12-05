@@ -1,0 +1,51 @@
+:root {
+  color-scheme: light;
+  --bg: #f4f8fc;
+  --chrome: #ffffff;
+  --panel: #ffffff;
+  --raised: #edf6fc;
+  --blue-wash: #e6f4fc;
+  --blue: #0369a1;
+  --link: #075780;
+  --on-blue: #ffffff;
+  --orange-ink: #a44708;
+  --critical: #dc2626;
+  --ink: #142d43;
+  --soft: #354f63;
+  --muted: #526b7f;
+  --line: #dce6ef;
+  --subline: #e4edf4;
+  --blue-line: #a8cee2;
+  --shadow: #102c4540;
+  --sky: #38bdf8;
+  --solar: #f97316;
+  --healthy: #15803d;
+  --panel-cell: #216590;
+  --panel-edge: #164865;
+  --cell-line: #a4d8f3;
+  --map-base: #edf4f9;
+  --map-rim: #c6d9e7;
+  --solar-wash: #fff4e8;
+  --fault-wash: #fff0ee;
+  --map-paper: #f8fcff;
+  --blank: transparent;
+  --photo-mask: linear-gradient(
+    90deg,
+    #f4f8fc 0%,
+    #f4f8fcfa 22%,
+    #f4f8fce5 35%,
+    #f4f8fc18 66%,
+    #f4f8fc00 80%
+  );
+  --photo-mobile: linear-gradient(
+    90deg,
+    #f4f8fcf5 0%,
+    #f4f8fce0 55%,
+    #f4f8fc55
+  );
+  --font: "Manrope Variable", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --radius: 8px;
+  --max: 1440px;
+  --gutter: clamp(22px, 5.3vw, 80px);
+}

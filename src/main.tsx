@@ -1,0 +1,90 @@
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { createRoot } from "react-dom/client";
+import { MotionConfig } from "motion/react";
+import "@fontsource-variable/manrope";
+import "@fontsource/ibm-plex-mono/latin-400.css";
+import "@fontsource/ibm-plex-mono/latin-500.css";
+import "./style.css";
+import Landing from "./Landing";
+import { campuses, routeNames, type Page } from "./data";
+
+const Workspace = lazy(() => import("./Workspace"));
+function getPath() {
+  return location.hash.replace(/^#\/?/, "").split("/");
+}
+function App() {
+  const [[path, detail = "", sourceAsset = ""], setPath] = useState(getPath);
+  const [campusId, setCampus] = useState(campuses[0].id);
+  const [orders, setOrders] = useState<Record<string, string>>({});
+  const previous = useRef(path);
+  useEffect(() => {
+    const change = () => setPath(getPath());
+    window.addEventListener("hashchange", change);
+    return () => window.removeEventListener("hashchange", change);
+  }, []);
+  const page = Object.hasOwn(routeNames, path) ? (path as Page) : undefined;
+  useEffect(() => {
+    document.title =
+      (page ? routeNames[page] : "Every watt matters.") + " | ShouroProhori AI";
+    if (path === "platform") {
+      const platform = document.getElementById("platform");
+      platform?.focus({ preventScroll: true });
+      platform?.scrollIntoView();
+    } else if (previous.current !== path) {
+      window.scrollTo(0, 0);
+      document.getElementById("main")?.focus({ preventScroll: true });
+    }
+    previous.current = path;
+  }, [path, page]);
+  const assetId =
+    page === "diagnostics"
+      ? sourceAsset
+      : page === "assets" || page === "maintenance"
+        ? detail
+        : "";
+  const linkedCampus = assetId
+    ? campuses.find((c) => c.assets.some((a) => a.id === assetId))
+    : undefined;
+  const campus = linkedCampus ?? campuses.find((c) => c.id === campusId)!;
+  useEffect(() => {
+    if (linkedCampus) setCampus(linkedCampus.id);
+  }, [linkedCampus]);
+  return (
+    <MotionConfig reducedMotion="user">
+      <a
+        className="skip"
+        href="#main"
+        onClick={(e) => {
+          e.preventDefault();
+          document.getElementById("main")?.focus();
+        }}
+      >
+        Skip to content
+      </a>
+      {page ? (
+        <Suspense
+          fallback={
+            <main id="main" tabIndex={-1} className="loading" role="status">
+              Opening workspace…
+            </main>
+          }
+        >
+          <Workspace
+            page={page}
+            detail={detail}
+            sourceAsset={sourceAsset}
+            campus={campus}
+            setCampus={setCampus}
+            orders={orders}
+            update={(id, state) =>
+              setOrders((old) => ({ ...old, [id]: state }))
+            }
+          />
+        </Suspense>
+      ) : (
+        <Landing />
+      )}
+    </MotionConfig>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);

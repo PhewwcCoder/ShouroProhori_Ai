@@ -1,0 +1,1186 @@
+{
+  "date": "05 Dec 2026",
+  "timezone": "Bangladesh time (UTC+6)",
+  "campuses": [
+    {
+      "id": "delta",
+      "name": "Delta Campus",
+      "code": "DL",
+      "weather": "Mostly sunny",
+      "temp": 27,
+      "irradiance": 780,
+      "expected": 480,
+      "actual": 408,
+      "shortfall": 72,
+      "percent": 15,
+      "loss": 720,
+      "tariff": 10,
+      "recoverable": 60,
+      "remainingLoss": 12,
+      "recoverablePercent": 83.3,
+      "saving": 600,
+      "cost": 3600,
+      "payback": 6,
+      "assets": [
+        {
+          "id": "DL-01",
+          "dailyLoss": 0,
+          "location": "North array",
+          "scenario": "healthy",
+          "expected": 120,
+          "actual": 120,
+          "deviation": 0,
+          "status": "On target",
+          "profile": [
+            {
+              "time": "06:00",
+              "expected": 1,
+              "actual": 1,
+              "gap": [1, 1],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "07:00",
+              "expected": 4,
+              "actual": 4,
+              "gap": [4, 4],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "08:00",
+              "expected": 8,
+              "actual": 8,
+              "gap": [8, 8],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "09:00",
+              "expected": 12,
+              "actual": 12,
+              "gap": [12, 12],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "10:00",
+              "expected": 16,
+              "actual": 16,
+              "gap": [16, 16],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "11:00",
+              "expected": 18,
+              "actual": 18,
+              "gap": [18, 18],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "12:00",
+              "expected": 19,
+              "actual": 19,
+              "gap": [19, 19],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "13:00",
+              "expected": 16,
+              "actual": 16,
+              "gap": [16, 16],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "14:00",
+              "expected": 12,
+              "actual": 12,
+              "gap": [12, 12],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "15:00",
+              "expected": 8,
+              "actual": 8,
+              "gap": [8, 8],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "16:00",
+              "expected": 4,
+              "actual": 4,
+              "gap": [4, 4],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "17:00",
+              "expected": 2,
+              "actual": 2,
+              "gap": [2, 2],
+              "residual": 0,
+              "normalized": 0
+            }
+          ]
+        },
+        {
+          "id": "DL-02",
+          "dailyLoss": 120,
+          "location": "East array",
+          "scenario": "dust",
+          "expected": 120,
+          "actual": 108,
+          "deviation": -10,
+          "status": "Watch",
+          "profile": [
+            {
+              "time": "06:00",
+              "expected": 1,
+              "actual": 1,
+              "gap": [1, 1],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "07:00",
+              "expected": 4,
+              "actual": 4,
+              "gap": [4, 4],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "08:00",
+              "expected": 8,
+              "actual": 7,
+              "gap": [7, 8],
+              "residual": -1,
+              "normalized": -12.5
+            },
+            {
+              "time": "09:00",
+              "expected": 12,
+              "actual": 11,
+              "gap": [11, 12],
+              "residual": -1,
+              "normalized": -8.3
+            },
+            {
+              "time": "10:00",
+              "expected": 16,
+              "actual": 14,
+              "gap": [14, 16],
+              "residual": -2,
+              "normalized": -12.5
+            },
+            {
+              "time": "11:00",
+              "expected": 18,
+              "actual": 16,
+              "gap": [16, 18],
+              "residual": -2,
+              "normalized": -11.1
+            },
+            {
+              "time": "12:00",
+              "expected": 19,
+              "actual": 17,
+              "gap": [17, 19],
+              "residual": -2,
+              "normalized": -10.5
+            },
+            {
+              "time": "13:00",
+              "expected": 16,
+              "actual": 14,
+              "gap": [14, 16],
+              "residual": -2,
+              "normalized": -12.5
+            },
+            {
+              "time": "14:00",
+              "expected": 12,
+              "actual": 11,
+              "gap": [11, 12],
+              "residual": -1,
+              "normalized": -8.3
+            },
+            {
+              "time": "15:00",
+              "expected": 8,
+              "actual": 7,
+              "gap": [7, 8],
+              "residual": -1,
+              "normalized": -12.5
+            },
+            {
+              "time": "16:00",
+              "expected": 4,
+              "actual": 4,
+              "gap": [4, 4],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "17:00",
+              "expected": 2,
+              "actual": 2,
+              "gap": [2, 2],
+              "residual": 0,
+              "normalized": 0
+            }
+          ]
+        },
+        {
+          "id": "DL-03",
+          "dailyLoss": 240,
+          "location": "South array",
+          "scenario": "shade",
+          "expected": 120,
+          "actual": 96,
+          "deviation": -20,
+          "status": "Review",
+          "profile": [
+            {
+              "time": "06:00",
+              "expected": 1,
+              "actual": 1,
+              "gap": [1, 1],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "07:00",
+              "expected": 4,
+              "actual": 4,
+              "gap": [4, 4],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "08:00",
+              "expected": 8,
+              "actual": 8,
+              "gap": [8, 8],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "09:00",
+              "expected": 12,
+              "actual": 12,
+              "gap": [12, 12],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "10:00",
+              "expected": 16,
+              "actual": 16,
+              "gap": [16, 16],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "11:00",
+              "expected": 18,
+              "actual": 18,
+              "gap": [18, 18],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "12:00",
+              "expected": 19,
+              "actual": 11,
+              "gap": [11, 19],
+              "residual": -8,
+              "normalized": -42.1
+            },
+            {
+              "time": "13:00",
+              "expected": 16,
+              "actual": 6,
+              "gap": [6, 16],
+              "residual": -10,
+              "normalized": -62.5
+            },
+            {
+              "time": "14:00",
+              "expected": 12,
+              "actual": 6,
+              "gap": [6, 12],
+              "residual": -6,
+              "normalized": -50
+            },
+            {
+              "time": "15:00",
+              "expected": 8,
+              "actual": 8,
+              "gap": [8, 8],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "16:00",
+              "expected": 4,
+              "actual": 4,
+              "gap": [4, 4],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "17:00",
+              "expected": 2,
+              "actual": 2,
+              "gap": [2, 2],
+              "residual": 0,
+              "normalized": 0
+            }
+          ]
+        },
+        {
+          "id": "DL-04",
+          "dailyLoss": 360,
+          "location": "West array",
+          "scenario": "fault",
+          "expected": 120,
+          "actual": 84,
+          "deviation": -30,
+          "status": "Inspect first",
+          "profile": [
+            {
+              "time": "06:00",
+              "expected": 1,
+              "actual": 1,
+              "gap": [1, 1],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "07:00",
+              "expected": 4,
+              "actual": 4,
+              "gap": [4, 4],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "08:00",
+              "expected": 8,
+              "actual": 8,
+              "gap": [8, 8],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "09:00",
+              "expected": 12,
+              "actual": 12,
+              "gap": [12, 12],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "10:00",
+              "expected": 16,
+              "actual": 16,
+              "gap": [16, 16],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "11:00",
+              "expected": 18,
+              "actual": 0,
+              "gap": [0, 18],
+              "residual": -18,
+              "normalized": -100
+            },
+            {
+              "time": "12:00",
+              "expected": 19,
+              "actual": 1,
+              "gap": [1, 19],
+              "residual": -18,
+              "normalized": -94.7
+            },
+            {
+              "time": "13:00",
+              "expected": 16,
+              "actual": 16,
+              "gap": [16, 16],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "14:00",
+              "expected": 12,
+              "actual": 12,
+              "gap": [12, 12],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "15:00",
+              "expected": 8,
+              "actual": 8,
+              "gap": [8, 8],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "16:00",
+              "expected": 4,
+              "actual": 4,
+              "gap": [4, 4],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "17:00",
+              "expected": 2,
+              "actual": 2,
+              "gap": [2, 2],
+              "residual": 0,
+              "normalized": 0
+            }
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "asset": "DL-04",
+          "title": "Review inverter trip log",
+          "priority": "High",
+          "recoverable": 30,
+          "saving": 300,
+          "cost": 1800,
+          "payback": 6,
+          "state": "Open"
+        },
+        {
+          "asset": "DL-03",
+          "title": "Survey midday obstructions",
+          "priority": "Medium",
+          "recoverable": 20,
+          "saving": 200,
+          "cost": 1200,
+          "payback": 6,
+          "state": "Open"
+        },
+        {
+          "asset": "DL-02",
+          "title": "Inspect and clean module faces",
+          "priority": "Routine",
+          "recoverable": 10,
+          "saving": 100,
+          "cost": 600,
+          "payback": 6,
+          "state": "Scheduled"
+        }
+      ],
+      "profile": [
+        {
+          "time": "06:00",
+          "expected": 4,
+          "actual": 4,
+          "gap": [4, 4]
+        },
+        {
+          "time": "07:00",
+          "expected": 16,
+          "actual": 16,
+          "gap": [16, 16]
+        },
+        {
+          "time": "08:00",
+          "expected": 32,
+          "actual": 31,
+          "gap": [31, 32]
+        },
+        {
+          "time": "09:00",
+          "expected": 48,
+          "actual": 47,
+          "gap": [47, 48]
+        },
+        {
+          "time": "10:00",
+          "expected": 64,
+          "actual": 62,
+          "gap": [62, 64]
+        },
+        {
+          "time": "11:00",
+          "expected": 72,
+          "actual": 52,
+          "gap": [52, 72]
+        },
+        {
+          "time": "12:00",
+          "expected": 76,
+          "actual": 48,
+          "gap": [48, 76]
+        },
+        {
+          "time": "13:00",
+          "expected": 64,
+          "actual": 52,
+          "gap": [52, 64]
+        },
+        {
+          "time": "14:00",
+          "expected": 48,
+          "actual": 41,
+          "gap": [41, 48]
+        },
+        {
+          "time": "15:00",
+          "expected": 32,
+          "actual": 31,
+          "gap": [31, 32]
+        },
+        {
+          "time": "16:00",
+          "expected": 16,
+          "actual": 16,
+          "gap": [16, 16]
+        },
+        {
+          "time": "17:00",
+          "expected": 8,
+          "actual": 8,
+          "gap": [8, 8]
+        }
+      ]
+    },
+    {
+      "id": "river",
+      "name": "Riverside Campus",
+      "code": "RV",
+      "weather": "Light haze",
+      "temp": 25,
+      "irradiance": 690,
+      "expected": 240,
+      "actual": 222,
+      "shortfall": 18,
+      "percent": 7.5,
+      "loss": 180,
+      "tariff": 10,
+      "recoverable": 15,
+      "remainingLoss": 3,
+      "recoverablePercent": 83.3,
+      "saving": 150,
+      "cost": 1200,
+      "payback": 8,
+      "assets": [
+        {
+          "id": "RV-01",
+          "dailyLoss": 0,
+          "location": "North array",
+          "scenario": "healthy",
+          "expected": 60,
+          "actual": 60,
+          "deviation": 0,
+          "status": "On target",
+          "profile": [
+            {
+              "time": "06:00",
+              "expected": 0.5,
+              "actual": 0.5,
+              "gap": [0.5, 0.5],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "07:00",
+              "expected": 2,
+              "actual": 2,
+              "gap": [2, 2],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "08:00",
+              "expected": 4,
+              "actual": 4,
+              "gap": [4, 4],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "09:00",
+              "expected": 6,
+              "actual": 6,
+              "gap": [6, 6],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "10:00",
+              "expected": 8,
+              "actual": 8,
+              "gap": [8, 8],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "11:00",
+              "expected": 9,
+              "actual": 9,
+              "gap": [9, 9],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "12:00",
+              "expected": 9.5,
+              "actual": 9.5,
+              "gap": [9.5, 9.5],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "13:00",
+              "expected": 8,
+              "actual": 8,
+              "gap": [8, 8],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "14:00",
+              "expected": 6,
+              "actual": 6,
+              "gap": [6, 6],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "15:00",
+              "expected": 4,
+              "actual": 4,
+              "gap": [4, 4],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "16:00",
+              "expected": 2,
+              "actual": 2,
+              "gap": [2, 2],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "17:00",
+              "expected": 1,
+              "actual": 1,
+              "gap": [1, 1],
+              "residual": 0,
+              "normalized": 0
+            }
+          ]
+        },
+        {
+          "id": "RV-02",
+          "dailyLoss": 0,
+          "location": "East array",
+          "scenario": "healthy",
+          "expected": 60,
+          "actual": 60,
+          "deviation": 0,
+          "status": "On target",
+          "profile": [
+            {
+              "time": "06:00",
+              "expected": 0.5,
+              "actual": 0.5,
+              "gap": [0.5, 0.5],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "07:00",
+              "expected": 2,
+              "actual": 2,
+              "gap": [2, 2],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "08:00",
+              "expected": 4,
+              "actual": 4,
+              "gap": [4, 4],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "09:00",
+              "expected": 6,
+              "actual": 6,
+              "gap": [6, 6],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "10:00",
+              "expected": 8,
+              "actual": 8,
+              "gap": [8, 8],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "11:00",
+              "expected": 9,
+              "actual": 9,
+              "gap": [9, 9],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "12:00",
+              "expected": 9.5,
+              "actual": 9.5,
+              "gap": [9.5, 9.5],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "13:00",
+              "expected": 8,
+              "actual": 8,
+              "gap": [8, 8],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "14:00",
+              "expected": 6,
+              "actual": 6,
+              "gap": [6, 6],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "15:00",
+              "expected": 4,
+              "actual": 4,
+              "gap": [4, 4],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "16:00",
+              "expected": 2,
+              "actual": 2,
+              "gap": [2, 2],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "17:00",
+              "expected": 1,
+              "actual": 1,
+              "gap": [1, 1],
+              "residual": 0,
+              "normalized": 0
+            }
+          ]
+        },
+        {
+          "id": "RV-03",
+          "dailyLoss": 60,
+          "location": "South array",
+          "scenario": "dust",
+          "expected": 60,
+          "actual": 54,
+          "deviation": -10,
+          "status": "Watch",
+          "profile": [
+            {
+              "time": "06:00",
+              "expected": 0.5,
+              "actual": 0.5,
+              "gap": [0.5, 0.5],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "07:00",
+              "expected": 2,
+              "actual": 2,
+              "gap": [2, 2],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "08:00",
+              "expected": 4,
+              "actual": 3.5,
+              "gap": [3.5, 4],
+              "residual": -0.5,
+              "normalized": -12.5
+            },
+            {
+              "time": "09:00",
+              "expected": 6,
+              "actual": 5.5,
+              "gap": [5.5, 6],
+              "residual": -0.5,
+              "normalized": -8.3
+            },
+            {
+              "time": "10:00",
+              "expected": 8,
+              "actual": 7,
+              "gap": [7, 8],
+              "residual": -1,
+              "normalized": -12.5
+            },
+            {
+              "time": "11:00",
+              "expected": 9,
+              "actual": 8,
+              "gap": [8, 9],
+              "residual": -1,
+              "normalized": -11.1
+            },
+            {
+              "time": "12:00",
+              "expected": 9.5,
+              "actual": 8.5,
+              "gap": [8.5, 9.5],
+              "residual": -1,
+              "normalized": -10.5
+            },
+            {
+              "time": "13:00",
+              "expected": 8,
+              "actual": 7,
+              "gap": [7, 8],
+              "residual": -1,
+              "normalized": -12.5
+            },
+            {
+              "time": "14:00",
+              "expected": 6,
+              "actual": 5.5,
+              "gap": [5.5, 6],
+              "residual": -0.5,
+              "normalized": -8.3
+            },
+            {
+              "time": "15:00",
+              "expected": 4,
+              "actual": 3.5,
+              "gap": [3.5, 4],
+              "residual": -0.5,
+              "normalized": -12.5
+            },
+            {
+              "time": "16:00",
+              "expected": 2,
+              "actual": 2,
+              "gap": [2, 2],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "17:00",
+              "expected": 1,
+              "actual": 1,
+              "gap": [1, 1],
+              "residual": 0,
+              "normalized": 0
+            }
+          ]
+        },
+        {
+          "id": "RV-04",
+          "dailyLoss": 120,
+          "location": "West array",
+          "scenario": "shade",
+          "expected": 60,
+          "actual": 48,
+          "deviation": -20,
+          "status": "Review",
+          "profile": [
+            {
+              "time": "06:00",
+              "expected": 0.5,
+              "actual": 0.5,
+              "gap": [0.5, 0.5],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "07:00",
+              "expected": 2,
+              "actual": 2,
+              "gap": [2, 2],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "08:00",
+              "expected": 4,
+              "actual": 4,
+              "gap": [4, 4],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "09:00",
+              "expected": 6,
+              "actual": 6,
+              "gap": [6, 6],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "10:00",
+              "expected": 8,
+              "actual": 8,
+              "gap": [8, 8],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "11:00",
+              "expected": 9,
+              "actual": 9,
+              "gap": [9, 9],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "12:00",
+              "expected": 9.5,
+              "actual": 5.5,
+              "gap": [5.5, 9.5],
+              "residual": -4,
+              "normalized": -42.1
+            },
+            {
+              "time": "13:00",
+              "expected": 8,
+              "actual": 3,
+              "gap": [3, 8],
+              "residual": -5,
+              "normalized": -62.5
+            },
+            {
+              "time": "14:00",
+              "expected": 6,
+              "actual": 3,
+              "gap": [3, 6],
+              "residual": -3,
+              "normalized": -50
+            },
+            {
+              "time": "15:00",
+              "expected": 4,
+              "actual": 4,
+              "gap": [4, 4],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "16:00",
+              "expected": 2,
+              "actual": 2,
+              "gap": [2, 2],
+              "residual": 0,
+              "normalized": 0
+            },
+            {
+              "time": "17:00",
+              "expected": 1,
+              "actual": 1,
+              "gap": [1, 1],
+              "residual": 0,
+              "normalized": 0
+            }
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "asset": "RV-04",
+          "title": "Survey midday obstructions",
+          "priority": "Medium",
+          "recoverable": 10,
+          "saving": 100,
+          "cost": 800,
+          "payback": 8,
+          "state": "Open"
+        },
+        {
+          "asset": "RV-03",
+          "title": "Inspect and clean module faces",
+          "priority": "Routine",
+          "recoverable": 5,
+          "saving": 50,
+          "cost": 400,
+          "payback": 8,
+          "state": "Scheduled"
+        }
+      ],
+      "profile": [
+        {
+          "time": "06:00",
+          "expected": 2,
+          "actual": 2,
+          "gap": [2, 2]
+        },
+        {
+          "time": "07:00",
+          "expected": 8,
+          "actual": 8,
+          "gap": [8, 8]
+        },
+        {
+          "time": "08:00",
+          "expected": 16,
+          "actual": 15.5,
+          "gap": [15.5, 16]
+        },
+        {
+          "time": "09:00",
+          "expected": 24,
+          "actual": 23.5,
+          "gap": [23.5, 24]
+        },
+        {
+          "time": "10:00",
+          "expected": 32,
+          "actual": 31,
+          "gap": [31, 32]
+        },
+        {
+          "time": "11:00",
+          "expected": 36,
+          "actual": 35,
+          "gap": [35, 36]
+        },
+        {
+          "time": "12:00",
+          "expected": 38,
+          "actual": 33,
+          "gap": [33, 38]
+        },
+        {
+          "time": "13:00",
+          "expected": 32,
+          "actual": 26,
+          "gap": [26, 32]
+        },
+        {
+          "time": "14:00",
+          "expected": 24,
+          "actual": 20.5,
+          "gap": [20.5, 24]
+        },
+        {
+          "time": "15:00",
+          "expected": 16,
+          "actual": 15.5,
+          "gap": [15.5, 16]
+        },
+        {
+          "time": "16:00",
+          "expected": 8,
+          "actual": 8,
+          "gap": [8, 8]
+        },
+        {
+          "time": "17:00",
+          "expected": 4,
+          "actual": 4,
+          "gap": [4, 4]
+        }
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "healthy",
+      "name": "Healthy operation",
+      "status": "On target",
+      "summary": "The hourly output follows the expected profile from sunrise to sunset.",
+      "cause": "Normal operation under the example weather conditions.",
+      "inspection": "Continue routine monitoring and review the next scheduled inspection.",
+      "evidence": [
+        "All twelve hourly samples match the illustrative baseline.",
+        "The inverter follows the midday peak and evening decline."
+      ],
+      "timeline": [
+        "06:00|Generation begins",
+        "12:00|On baseline",
+        "17:00|Normal taper"
+      ]
+    },
+    {
+      "id": "dust",
+      "name": "Dust accumulation",
+      "status": "Watch",
+      "summary": "A persistent daytime gap grows as the array approaches peak production.",
+      "cause": "Surface soiling across the module faces.",
+      "inspection": "Check a representative module for dust and review the cleaning log.",
+      "evidence": [
+        "Output remains below baseline across eight consecutive hours.",
+        "The broad deficit follows the shape of expected generation."
+      ],
+      "timeline": [
+        "08:00|Gap appears",
+        "10:00|Persistent deficit",
+        "16:00|Gap closes"
+      ]
+    },
+    {
+      "id": "shade",
+      "name": "Recurring shading",
+      "status": "Review",
+      "summary": "The profile dips after midday and rejoins the baseline by mid-afternoon.",
+      "cause": "A repeating shadow crossing part of the array.",
+      "inspection": "Inspect the affected rows between noon and 15:00 for obstructions.",
+      "evidence": [
+        "The example repeats the same three-hour window on prior days.",
+        "Morning output and the late-afternoon tail match the baseline."
+      ],
+      "timeline": [
+        "12:00|Shadow begins",
+        "13:00|Deepest deficit",
+        "15:00|Output recovers"
+      ]
+    },
+    {
+      "id": "fault",
+      "name": "Inverter fault",
+      "status": "Inspect first",
+      "summary": "A sharp output interruption occurs during the strongest generation window.",
+      "cause": "An intermittent inverter trip or AC-side interruption.",
+      "inspection": "Have a qualified technician review the inverter event log and AC protection status.",
+      "evidence": [
+        "Output drops to zero during the 11:00 interval.",
+        "The trace returns to baseline at 13:00 in this scenario."
+      ],
+      "timeline": [
+        "11:00|Output interrupted",
+        "12:00|Near-zero output",
+        "13:00|Output resumes"
+      ]
+    }
+  ]
+}
