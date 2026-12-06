@@ -7,3 +7,5 @@ dist/
 .impeccable/
 .qa/
 *.log
+
+video/
