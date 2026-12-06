@@ -1,336 +1,681 @@
-import { useId, useRef, useState } from "react";
+﻿import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import {
+  Activity,
   ArrowRight,
+  Box,
+  ChevronLeft,
+  ChevronRight,
   CircleCheck,
-  Map,
+  Clock3,
   MapPin,
-  OctagonAlert,
+  Route,
   TriangleAlert,
+  Zap,
 } from "lucide-react";
-import { scenarios, type Asset, type Campus } from "./data";
-import { Status } from "./shared";
+import { format } from "./data";
+import type { SimAsset, SimCampus } from "./simulation";
+import "./twin.css";
 
-// Map units describe an illustrative site layout. Projection only positions SVG shapes.
-function point(x: number, y: number, height = 0) {
-  return [228 + x * 1.06 - y * 0.8, 28 + x * 0.29 + y * 0.49 - height];
+// The drawing uses site-local coordinates. Height is in drawing units, independent of power.
+function point(x: number, y: number, z = 0) {
+  return [296 + 1.07 * x - 0.9 * y, 35 + 0.34 * x + 0.51 * y - z];
 }
-function plate(x: number, y: number, w: number, d: number, h = 0) {
+function plane(x: number, y: number, w: number, d: number, z = 0) {
   return [
-    point(x, y, h),
-    point(x + w, y, h),
-    point(x + w, y + d, h),
-    point(x, y + d, h),
+    point(x, y, z),
+    point(x + w, y, z),
+    point(x + w, y + d, z),
+    point(x, y + d, z),
   ].join(" ");
 }
-function Wire({
-  points,
-  className = "",
-}: {
-  points: number[][];
-  className?: string;
-}) {
-  return (
-    <polyline points={points.join(" ")} className={className} fill="none" />
-  );
+function block(
+  x: number,
+  y: number,
+  width: number,
+  depth: number,
+  top: number,
+  bottom: number,
+) {
+  return {
+    top: plane(x, y, width, depth, top),
+    front: [
+      point(x, y + depth, top),
+      point(x + width, y + depth, top),
+      point(x + width, y + depth, bottom),
+      point(x, y + depth, bottom),
+    ].join(" "),
+    side: [
+      point(x + width, y, top),
+      point(x + width, y + depth, top),
+      point(x + width, y + depth, bottom),
+      point(x + width, y, bottom),
+    ].join(" "),
+  };
 }
-function Rack({ x, y }: { x: number; y: number }) {
-  const w = 116,
-    d = 17;
+function Cabinet({
+  x,
+  y,
+  large = false,
+}: {
+  x: number;
+  y: number;
+  large?: boolean;
+}) {
+  const w = large ? 20 : 11,
+    d = large ? 11 : 7,
+    h = large ? 15 : 11;
+  const box = block(x, y, w, d, h, 0);
   return (
-    <g className="rack">
-      <polygon points={plate(x + 2, y + 4, w, d)} fill="var(--map-rim)" />
+    <g>
       <polygon
-        points={[
-          point(x, y, 8),
-          point(x + w, y, 8),
-          point(x + w, y + d, 3),
-          point(x, y + d, 3),
-        ].join(" ")}
-        fill="var(--panel-cell)"
-        stroke="var(--panel-edge)"
-        strokeWidth="1"
+        points={plane(x + 2, y + 2, w + 1, d + 2)}
+        fill="#66859c"
+        opacity=".32"
+      />
+      <polygon points={box.side} fill="#59758b" />
+      <polygon
+        points={box.front}
+        fill="#b5c7d2"
+        stroke="#617b8d"
+        strokeWidth=".7"
       />
       <polygon
-        points={[
-          point(x, y + d, 3),
-          point(x + w, y + d, 3),
-          point(x + w, y + d, 1),
-          point(x, y + d, 1),
-        ].join(" ")}
-        fill="var(--panel-edge)"
+        points={box.top}
+        fill="#e5edf1"
+        stroke="#8097a6"
+        strokeWidth=".7"
       />
-      {[1, 2, 3, 4, 5, 6, 7].map((i) => (
-        <Wire
-          key={i}
-          points={[
-            point(x + (w * i) / 8, y, 8),
-            point(x + (w * i) / 8, y + d, 3),
-          ]}
-          className="cell-seam"
+      {[3, 5, 7].map((z) => (
+        <polyline
+          key={z}
+          points={[point(x + 2, y + d, z), point(x + w * 0.56, y + d, z)].join(
+            " ",
+          )}
+          stroke="#577389"
+          strokeWidth=".7"
         />
       ))}
-      <Wire
-        points={[point(x, y + d / 2, 5.5), point(x + w, y + d / 2, 5.5)]}
-        className="cell-seam"
+      <circle
+        cx={point(x + w * 0.78, y + d, h * 0.66)[0]}
+        cy={point(x + w * 0.78, y + d, h * 0.66)[1]}
+        r="1.4"
+        fill="var(--twin-signal, #07638c)"
       />
     </g>
   );
 }
-const anchors = [
-  [16, 12],
-  [173, 12],
-  [16, 127],
-  [173, 127],
+const positions = [
+  [12, 12],
+  [181, 12],
+  [12, 137],
+  [181, 137],
 ];
-function Zone({
-  x,
-  y,
-  asset,
+
+function Roof({ id }: { id: string }) {
+  const roof = block(0, 0, 369, 253, 0, -45);
+  const footing = block(-3, -3, 376, 260, -43, -47);
+  return (
+    <g aria-hidden="true">
+      <polygon
+        points={plane(11, 7, 373, 257, -49)}
+        fill="#8eabbb"
+        opacity=".26"
+      />
+      <polygon points={footing.front} fill="#b5cbd6" />
+      <polygon points={footing.side} fill="#99b2c0" />
+      <polygon points={roof.front} fill={`url(#${id}-south)`} />
+      <polygon points={roof.side} fill={`url(#${id}-east)`} />
+      {[0, 1].map((floor) => (
+        <g key={floor}>
+          <polygon
+            points={
+              block(0, 0, 369, 253, -9 - 19 * floor, -18 - 19 * floor).front
+            }
+            fill="#c1d1dc"
+          />
+          <polygon
+            points={
+              block(0, 0, 369, 253, -9 - 19 * floor, -18 - 19 * floor).side
+            }
+            fill="#92acbd"
+          />
+          {Array.from({ length: 17 }, (_, i) => (
+            <polygon
+              key={i}
+              points={
+                block(7 + i * 21, 250, 15, 3, -9 - 19 * floor, -17 - 19 * floor)
+                  .front
+              }
+              fill="#7794a9"
+            />
+          ))}
+          {Array.from({ length: 12 }, (_, i) => (
+            <polygon
+              key={i}
+              points={
+                block(367, 4 + i * 21, 2, 15, -9 - 19 * floor, -17 - 19 * floor)
+                  .side
+              }
+              fill="#58788e"
+            />
+          ))}
+        </g>
+      ))}
+      <polygon
+        points={roof.top}
+        fill="#f6f8f6"
+        stroke="#98adba"
+        strokeWidth="1.1"
+      />
+      <polygon
+        points={plane(3, 3, 363, 247)}
+        fill="none"
+        stroke="#bfced1"
+        strokeWidth="2"
+      />
+      {[118, 242].map((y) => (
+        <polyline
+          key={y}
+          points={[point(3, y), point(365, y)].join(" ")}
+          stroke="#d9e0df"
+          strokeWidth=".8"
+        />
+      ))}
+      {[161, 332].map((x) => (
+        <polyline
+          key={x}
+          points={[point(x, 3), point(x, 248)].join(" ")}
+          stroke="#d9e0df"
+          strokeWidth=".8"
+        />
+      ))}
+      {[16, 38, 60].map((y) => (
+        <g key={y}>
+          <polygon points={block(342, y, 15, 11, 4, 0).front} fill="#94a9b5" />
+          <polygon points={block(342, y, 15, 11, 4, 0).side} fill="#7893a2" />
+          <polygon
+            points={plane(342, y, 15, 11, 4)}
+            fill="#d3dfe5"
+            stroke="#97aebb"
+            strokeWidth=".8"
+          />
+          <ellipse
+            cx={point(349, y + 6, 4)[0]}
+            cy={point(349, y + 6, 4)[1]}
+            rx="4"
+            ry="2"
+            fill="none"
+            stroke="#7691a2"
+          />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+function signal(asset: SimAsset, hour: number) {
+  const p = asset.profile[hour];
+  if (p.actual <= 0) return "idle";
+  if (p.actual > asset.beforeProfile[hour].actual + 0.00001) return "recovery";
+  if (p.expected > 0 && p.normalized <= -8)
+    return asset.scenario === "fault" ? "critical" : "review";
+  return "normal";
+}
+const signalNames = {
+  idle: "No output",
+  recovery: "Projected recovery",
+  critical: "Critical deficit",
+  review: "Below baseline",
+  normal: "Generating",
+};
+
+function ElectricalPath({
+  points,
   active,
-  select,
-  step,
-  buttonRef,
+  moving,
 }: {
-  x: number;
-  y: number;
-  asset: Asset;
+  points: number[][];
   active: boolean;
-  select: () => void;
-  step: (n: number) => void;
-  buttonRef: (el: SVGGElement | null) => void;
+  moving: boolean;
 }) {
-  const [nx, ny] = point(x + 130, y + 42, 3);
+  const line = points.join(" ");
   return (
     <g
-      className={"map-zone " + asset.scenario + (active ? " picked" : "")}
-      ref={buttonRef}
+      className={"twin-wire" + (active ? " active" : "")}
+      fill="none"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+    >
+      <polyline points={line} className="twin-conduit" />
+      <polyline points={line} className="twin-line" />
+      {active && moving && <polyline points={line} className="twin-flow" />}
+    </g>
+  );
+}
+function ArrayZone({
+  asset,
+  index,
+  hour,
+  active,
+  select,
+  cycle,
+  register,
+  id,
+}: {
+  asset: SimAsset;
+  index: number;
+  hour: number;
+  active: boolean;
+  select: () => void;
+  cycle: (step: number) => void;
+  register: (node: SVGGElement | null) => void;
+  id: string;
+}) {
+  const [x, y] = positions[index];
+  const condition = signal(asset, hour);
+  const p = asset.profile[hour];
+  const shaded = asset.scenario === "shade" && p.normalized <= -8;
+  const dusty = asset.scenario === "dust" && p.normalized <= -8;
+  return (
+    <g
       role="button"
-      tabIndex={0}
-      aria-pressed={active}
       aria-label={asset.id + ", " + asset.location + ", " + asset.status}
+      aria-pressed={active}
+      tabIndex={active ? 0 : -1}
+      ref={register}
+      className={`twin-zone tone-${condition} ${active ? "selected" : ""}`}
       onClick={select}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           select();
         } else if (
-          ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"].includes(e.key)
+          ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)
         ) {
           e.preventDefault();
-          step(["ArrowRight", "ArrowDown"].includes(e.key) ? 1 : -1);
+          cycle(["ArrowRight", "ArrowDown"].includes(e.key) ? 1 : -1);
         }
       }}
     >
       <title>
-        {asset.location} — {asset.id} / {asset.status}
+        {asset.location} / {asset.id} / {signalNames[condition]}
       </title>
-      <polygon className="zone-ground" points={plate(x - 5, y - 7, 149, 100)} />
-      {[0, 1, 2].map((i) => (
-        <Rack key={i} x={x + 3} y={y + 5 + i * 25} />
-      ))}
-      <Wire
-        points={[
-          point(x + 120, y + 36),
-          point(x + 130, y + 36),
-          point(x + 130, y + 42),
-        ]}
-        className="zone-cable"
+      <polygon
+        className="twin-array-floor"
+        points={plane(x - 5, y - 5, 151, 103)}
       />
-      <g transform={`translate(${nx} ${ny})`}>
-        <path d="M-7 -6 0 -10 9 -7 2 -3Z" fill="var(--sky)" />
-        <path d="M-7 -6 2 -3 2 6 -7 3Z" fill="var(--zone-color)" />
-        <path d="M2 -3 9 -7 9 2 2 6Z" fill="var(--panel-edge)" />
-      </g>
+      {[0, 1, 2].map((row) => {
+        const ry = y + 4 + row * 32;
+        const [px, py] = point(x, ry, 9);
+        return (
+          <g key={row}>
+            <polygon
+              points={plane(x + 3, ry + 5, 128, 23)}
+              fill="#849cab"
+              opacity=".35"
+            />
+            {[5, 60, 121].map((dx) => (
+              <polyline
+                key={dx}
+                points={[
+                  point(x + dx, ry + 19, 1),
+                  point(x + dx, ry, 9),
+                  point(x + dx, ry, 0),
+                ].join(" ")}
+                fill="none"
+                stroke="#8297a5"
+                strokeWidth="1.4"
+              />
+            ))}
+            <g transform={`matrix(1.07 .34 -.9 .79 ${px} ${py})`}>
+              <use href={`#${id}-rack`} />
+              {dusty && (
+                <rect width="128" height="23" fill="#eab86d" opacity=".3" />
+              )}
+              {shaded && (
+                <path d="M58 0h51L90 23H39z" fill="#071e34" opacity=".68" />
+              )}
+            </g>
+            <ElectricalPath
+              points={[
+                point(x + 128, ry + 15),
+                point(x + 134, ry + 15),
+                point(x + 134, y + 56),
+                point(x + 140, y + 56),
+              ]}
+              active={active}
+              moving={p.actual > 0}
+            />
+          </g>
+        );
+      })}
+      <Cabinet x={x + 138} y={y + 53} />
     </g>
   );
 }
 
-export default function SolarMap({ campus }: { campus: Campus }) {
-  const [selectedId, setSelectedId] = useState(campus.tasks[0].asset);
-  const asset = campus.assets.find((a) => a.id === selectedId)!;
-  const scenario = scenarios.find((s) => s.id === asset.scenario)!;
-  const task = campus.tasks.find((t) => t.asset === asset.id);
+export default function SolarMap({
+  campus,
+  selectedId,
+  onSelect,
+}: {
+  campus: SimCampus;
+  selectedId: string;
+  onSelect: (id: string) => void;
+}) {
+  const asset =
+    campus.assets.find((a) => a.id === selectedId) ?? campus.assets[0];
+  const [hour, setHour] = useState(6);
+  const [flow, setFlow] = useState(true);
+  const [visible, setVisible] = useState(true);
   const buttons = useRef<(SVGGElement | null)[]>([]);
-  const grid = useId();
-  function cycle(index: number, delta: number) {
-    const next = (index + delta + campus.assets.length) % campus.assets.length;
-    setSelectedId(campus.assets[next].id);
-    buttons.current[next]?.focus();
-  }
+  const frame = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) =>
+      setVisible(entry.isIntersecting),
+    );
+    if (frame.current) observer.observe(frame.current);
+    return () => observer.disconnect();
+  }, []);
+  const id = useId().replace(/:/g, "");
+  const p = asset.profile[hour];
+  const condition = signal(asset, hour);
+  const diagnostic = asset.projectedDiagnosis;
+  const nextTime =
+    String(Number(p.time.slice(0, 2)) + 1).padStart(2, "0") + ":00";
+  const recovery = asset.recovered > 0;
+  const outputRatio = p.expected > 0 ? Math.min(1, p.actual / p.expected) : 0;
+  const affected = asset.deficit > 0;
+  const signalText = signalNames[condition];
+  const Flag =
+    condition === "normal" || condition === "recovery"
+      ? CircleCheck
+      : TriangleAlert;
+  const model = (
+    <svg
+      className="twin-model"
+      viewBox="35 4 725 368"
+      role="group"
+      aria-label="Selectable isometric rooftop installation"
+    >
+      <defs>
+        <linearGradient id={id + "-south"} x2="0" y2="1">
+          <stop stopColor="#edf2f4" />
+          <stop offset="1" stopColor="#cad7df" />
+        </linearGradient>
+        <linearGradient id={id + "-east"} x2="0" y2="1">
+          <stop stopColor="#c9d7df" />
+          <stop offset="1" stopColor="#a6bac8" />
+        </linearGradient>
+        <linearGradient id={id + "-glaze"} x1="0" y1="0" x2="1" y2="1">
+          <stop stopColor="#62a4c4" />
+          <stop offset=".45" stopColor="#2a638a" />
+          <stop offset="1" stopColor="#173c61" />
+        </linearGradient>
+        <pattern
+          id={id + "-cells"}
+          width="16"
+          height="23"
+          patternUnits="userSpaceOnUse"
+        >
+          <rect
+            x=".45"
+            y=".5"
+            width="15"
+            height="22"
+            fill={`url(#${id}-glaze)`}
+            rx=".9"
+          />
+          <path
+            d="M4.3 1v21M8 1v21M11.7 1v21M1 4.9h14M1 9.3h14M1 13.7h14M1 18.1h14"
+            fill="none"
+            stroke="#d9eafa"
+            strokeOpacity=".53"
+            strokeWidth=".38"
+          />
+          <path d="M1 1h14" stroke="#e7f2f8" strokeWidth=".8" />
+        </pattern>
+        <g id={id + "-rack"}>
+          <rect width="128" height="23" rx=".5" fill="#c1d4df" />
+          <rect
+            width="128"
+            height="23"
+            fill={`url(#${id}-cells)`}
+            stroke="#486a80"
+            strokeWidth=".8"
+          />
+        </g>
+      </defs>
+      <Roof id={id} />
+      {campus.assets.map((a, i) => {
+        const [x, y] = positions[i],
+          lineY = i < 2 ? 117 : 241;
+        return (
+          <g key={a.id} className={"tone-" + signal(a, hour)}>
+            <ElectricalPath
+              points={[
+                point(x + 146, y + 58),
+                point(x + 155, y + 58),
+                point(x + 155, lineY),
+                point(349, lineY),
+                point(349, 120),
+              ]}
+              active={asset.id === a.id}
+              moving={a.profile[hour].actual > 0}
+            />
+          </g>
+        );
+      })}
+      {campus.assets.map((a, i) => (
+        <ArrayZone
+          key={a.id}
+          id={id}
+          asset={a}
+          index={i}
+          hour={hour}
+          active={a.id === asset.id}
+          select={() => onSelect(a.id)}
+          register={(node) => {
+            buttons.current[i] = node;
+          }}
+          cycle={(step) => {
+            const next =
+              (i + step + campus.assets.length) % campus.assets.length;
+            onSelect(campus.assets[next].id);
+            buttons.current[next]?.focus();
+          }}
+        />
+      ))}
+      <Cabinet x={340} y={115} large />
+      <g aria-hidden="true" className="twin-bus-tag">
+        <polyline
+          points={[point(356, 118, 10), [603, 189], [642, 189]].join(" ")}
+          fill="none"
+        />
+        <text x="646" y="192">
+          AC bus
+        </text>
+      </g>
+      {campus.assets.map((a, i) => {
+        const [x, y] = positions[i],
+          [bx, by] = point(x + 88, y + 3, 10);
+        const selected = a.id === asset.id;
+        return (
+          <g
+            key={a.id}
+            aria-hidden="true"
+            className={
+              "twin-tag tone-" + signal(a, hour) + (selected ? " selected" : "")
+            }
+            pointerEvents="none"
+            transform={`translate(${bx},${by})`}
+          >
+            <path d="M0 0v-7" />
+            <circle r="2" />
+            <rect x="-30" y="-23" width="60" height="17" rx="3" />
+            <circle cx="-21" cy="-14.5" r="2.8" />
+            <text x="4" y="-11" textAnchor="middle">
+              {a.id}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  );
   return (
-    <section className="solar-map" aria-label="Solar Asset Intelligence Map">
-      <div className="map-heading">
+    <section className="twin" aria-labelledby={id + "-title"}>
+      <header className="twin-heading">
         <div>
-          <Map size={19} />
-          <h2>Solar Asset Intelligence Map</h2>
+          <Box size={19} />
+          <h2 id={id + "-title"}>Solar digital twin</h2>
         </div>
-        <span>Static demo</span>
-      </div>
-      <div className="map-layout">
-        <div className="map-canvas">
-          <div className="map-site">
-            <MapPin size={14} />
-            {campus.name}
-            <span className="map-help">Select an array</span>
+        <span>
+          <MapPin size={14} />
+          {campus.name}
+        </span>
+      </header>
+      <div className="twin-layout">
+        <div className="twin-viewport">
+          <div
+            className="twin-drawing"
+            ref={frame}
+            data-flow={flow && visible}
+            style={
+              {
+                "--twin-speed": 2.35 - 1.6 * outputRatio + "s",
+              } as CSSProperties
+            }
+          >
+            <div className="twin-tools">
+              <span>Rooftop installation</span>
+              <button
+                type="button"
+                aria-pressed={flow}
+                onClick={() => setFlow(!flow)}
+              >
+                <Route size={14} />
+                Energy flow
+              </button>
+            </div>
+            {model}
+          </div>
+          <div className="twin-replay">
+            <div>
+              <Clock3 size={15} />
+              <label htmlFor={id + "-hour"}>Replay hour</label>
+              <output htmlFor={id + "-hour"}>
+                {p.time}–{nextTime} <small>UTC+6</small>
+              </output>
+            </div>
+            <div className="twin-scrub">
+              <button
+                type="button"
+                aria-label="Previous replay hour"
+                disabled={hour === 0}
+                onClick={() => setHour(hour - 1)}
+              >
+                <ChevronLeft size={15} />
+              </button>
+              <input
+                id={id + "-hour"}
+                type="range"
+                min={0}
+                max={asset.profile.length - 1}
+                value={hour}
+                aria-valuetext={p.time + " Bangladesh time"}
+                onChange={(e) => setHour(Number(e.target.value))}
+              />
+              <button
+                type="button"
+                aria-label="Next replay hour"
+                disabled={hour === asset.profile.length - 1}
+                onClick={() => setHour(hour + 1)}
+              >
+                <ChevronRight size={15} />
+              </button>
+            </div>
+          </div>
+        </div>
+        <div className={"twin-inspector tone-" + condition}>
+          <div className="twin-inspector-top">
+            <label htmlFor={id + "-select"}>Inverter inspection</label>
             <select
-              className="map-picker"
+              id={id + "-select"}
               aria-label="Select inverter zone"
               value={asset.id}
-              onChange={(e) => setSelectedId(e.target.value)}
+              onChange={(e) => onSelect(e.target.value)}
             >
               {campus.assets.map((a) => (
                 <option key={a.id} value={a.id}>
-                  {a.id} / {a.status}
+                  {a.id}
                 </option>
               ))}
             </select>
           </div>
-          <svg
-            className="site-plan"
-            viewBox="0 0 620 266"
-            role="group"
-            aria-label="Isometric campus plan. Select an inverter zone for its details."
-          >
-            <defs>
-              <pattern
-                id={grid}
-                patternUnits="userSpaceOnUse"
-                width="17"
-                height="17"
-              >
-                <circle cx="1" cy="1" r="0.8" fill="var(--map-rim)" />
-              </pattern>
-            </defs>
-            <rect width="620" height="266" fill={`url(#${grid})`} />
-            <polygon
-              points={plate(-4, -4, 349, 243, -4)}
-              fill="var(--map-rim)"
-            />
-            <polygon
-              points={plate(-4, -4, 349, 243)}
-              fill="var(--map-base)"
-              stroke="var(--blue-line)"
-            />
-            <g className="bus-lines">
-              {anchors.map(([x, y], i) => (
-                <Wire
-                  key={x + ":" + y}
-                  points={[
-                    point(x + 130, y + 42),
-                    point(x + 144, y + 42),
-                    point(x + 144, i < 2 ? 110 : 232),
-                    point(330, i < 2 ? 110 : 232),
-                    point(330, 110),
-                  ]}
-                />
-              ))}
-            </g>
-            {campus.assets.map((a, i) => (
-              <Zone
-                key={a.id}
-                x={anchors[i][0]}
-                y={anchors[i][1]}
-                asset={a}
-                active={a.id === asset.id}
-                select={() => setSelectedId(a.id)}
-                step={(delta) => cycle(i, delta)}
-                buttonRef={(el) => {
-                  buttons.current[i] = el;
-                }}
-              />
-            ))}
-            <g
-              className="zone-callouts"
-              aria-hidden="true"
-              pointerEvents="none"
-            >
-              {campus.assets.map((a, i) => {
-                const [x, y] = anchors[i];
-                const [lx, ly] = point(x + 65, y + 43, 3);
-                const Icon =
-                  a.scenario === "healthy"
-                    ? CircleCheck
-                    : a.scenario === "fault"
-                      ? OctagonAlert
-                      : TriangleAlert;
-                return (
-                  <g
-                    key={a.id}
-                    transform={`translate(${lx} ${ly})`}
-                    className={
-                      "map-label " +
-                      a.scenario +
-                      (a.id === asset.id ? " current" : "")
-                    }
-                  >
-                    <rect x="-45" y="-12" width="90" height="25" rx="4" />
-                    <Icon x="-39" y="-8" size={17} />
-                    <text x="9" y="6" textAnchor="middle">
-                      {a.id}
-                    </text>
-                  </g>
-                );
-              })}
-            </g>
-            <g className="ac-bus">
-              <circle cx={point(330, 110)[0]} cy={point(330, 110)[1]} r="4" />
-              <Wire points={[point(330, 110), [530, 167], [570, 167]]} />
-              <text x="535" y="161">
-                AC bus
-              </text>
-            </g>
-          </svg>
-          <div className="map-legend">
-            <span>
-              <CircleCheck size={14} className="healthy-symbol" />
-              Healthy
-            </span>
-            <span>
-              <TriangleAlert size={14} className="review-symbol" />
-              Review
-            </span>
-            <span>
-              <OctagonAlert size={14} className="fault-symbol" />
-              Fault pattern
-            </span>
-          </div>
-        </div>
-        <div className="zone-readout" aria-live="polite" aria-atomic="true">
-          <div className="zone-heading">
-            <h3>
-              {asset.id} <small>{asset.location}</small>
-            </h3>
-            <Status text={asset.status} />
-          </div>
-          <dl className="zone-values">
+          <h3>{asset.location}</h3>
+          <span className="twin-condition">
+            <Flag size={14} />
+            {signalText}
+          </span>
+          <dl className="twin-readings">
             <div>
-              <dt>Actual / expected</dt>
+              <dt>{recovery ? "Projected AC" : "Simulated AC"}</dt>
               <dd>
-                {asset.actual} / {asset.expected} kWh
+                {format(p.actual)} <small>kW</small>
               </dd>
             </div>
             <div>
-              <dt>Daily loss</dt>
-              <dd>{asset.dailyLoss} BDT</dd>
+              <dt>Expected AC</dt>
+              <dd>
+                {format(p.expected)} <small>kW</small>
+              </dd>
             </div>
           </dl>
-          <p>
-            <strong>Suspected cause</strong>
-            {scenario.cause}
-          </p>
-          <p>
-            <strong>Recommended inspection</strong>
-            {task?.title ?? "Continue routine monitoring."}
-          </p>
-          <a
-            className="text-link"
-            href={"#/diagnostics/" + scenario.id + "/" + asset.id}
-          >
-            {task ? "Review issue" : "View healthy profile"}
-            <ArrowRight size={15} />
-          </a>
+          <dl className="twin-values">
+            <div>
+              <dt>Hourly deviation</dt>
+              <dd>{format(p.normalized)}%</dd>
+            </div>
+            <div>
+              <dt>Daily energy deficit</dt>
+              <dd>{format(Math.max(0, asset.expected - asset.actual))} kWh</dd>
+            </div>
+            <div>
+              <dt>Daily loss value</dt>
+              <dd>{format(asset.dailyLoss)} BDT</dd>
+            </div>
+          </dl>
+          <div className="twin-finding">
+            <strong>
+              <Activity size={14} />
+              Daily assessment
+            </strong>
+            <p>{diagnostic.cause}</p>
+            <p>{diagnostic.evidence[0]}</p>
+          </div>
+          <details className="twin-inspection">
+            <summary>Recommended inspection</summary>
+            <p>{(recovery ? asset.diagnosis : diagnostic).inspection}</p>
+          </details>
+          <div className="twin-links">
+            <a
+              href={"#/diagnostics/" + asset.scenario + "/" + asset.id}
+              className="text-link"
+            >
+              {affected ? "Inspect diagnostics" : "Open fault lab"}
+              <ArrowRight size={15} />
+            </a>
+            <a href="#/finance" className="twin-finance">
+              <Zap size={13} />
+              Recovery value
+            </a>
+          </div>
         </div>
       </div>
+      <footer className="twin-foot">
+        <span>Simulated inverter telemetry</span>
+        <span>Panel geometry is illustrative. Power is the hourly mean.</span>
+      </footer>
     </section>
   );
 }

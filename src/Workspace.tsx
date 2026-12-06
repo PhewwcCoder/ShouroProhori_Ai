@@ -1,7 +1,6 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
   Activity,
-  ArrowDown,
   ArrowLeft,
   ArrowRight,
   Banknote,
@@ -9,9 +8,8 @@ import {
   CalendarDays,
   ChevronDown,
   ChevronRight,
-  CircleCheck,
   CloudSun,
-  Cpu,
+  Database,
   FlaskConical,
   LayoutDashboard,
   ListChecks,
@@ -20,7 +18,6 @@ import {
   PanelTop,
   Search,
   SlidersHorizontal,
-  Sun,
   Wrench,
   X,
 } from "lucide-react";
@@ -30,14 +27,26 @@ import {
   date,
   format,
   routeNames,
-  scenarios,
-  type Asset,
   type Campus,
   type Page,
 } from "./data";
+import {
+  deriveCampus,
+  defaultFinance,
+  type FinanceSettings,
+  type SimAsset,
+  type SimCampus,
+} from "./simulation";
+import type { Session } from "./session";
 import SolarMap from "./SolarMap";
 import { Brand, Metrics, Panel, Status } from "./shared";
 import type { ComponentProps } from "react";
+import "./workspace.css";
+const Diagnostics = lazy(() => import("./Diagnostics"));
+const Finance = lazy(() => import("./Finance"));
+const Architecture = lazy(() => import("./Architecture"));
+const CsvAnalyzer = lazy(() => import("./CsvAnalyzer"));
+const WorkOrders = lazy(() => import("./WorkOrders"));
 
 const LazyChart = lazy(() => import("./Charts"));
 function ProfileChart(props: ComponentProps<typeof LazyChart>) {
@@ -54,16 +63,18 @@ function ProfileChart(props: ComponentProps<typeof LazyChart>) {
   );
 }
 
-const navLabels = {
-  overview: "Overview",
-  assets: "Assets",
-  diagnostics: "Diagnostics",
-  finance: "Savings",
-  maintenance: "Work orders",
-  architecture: "How it works",
-};
+const destinations = [
+  "overview",
+  "assets",
+  "diagnostics",
+  "finance",
+  "maintenance",
+  "architecture",
+  "datasets",
+] as const;
 const navIcons = {
   overview: LayoutDashboard,
+  datasets: Database,
   assets: PanelTop,
   diagnostics: Activity,
   finance: Banknote,
@@ -79,72 +90,109 @@ function SmallLink({ page, label }: { page: string; label: string }) {
   );
 }
 
-function Overview({ campus }: { campus: Campus }) {
+function Overview({
+  campus,
+  asset,
+  select,
+  configure,
+}: {
+  campus: SimCampus;
+  asset: SimAsset;
+  select: (id: string) => void;
+  configure: (next: FinanceSettings) => void;
+}) {
+  const weather = asset.conditions[6];
+  const affected = campus.assets.filter(
+    (a) => a.projectedDiagnosis.intervals.length > 0,
+  );
+  const priority = campus.tasks.find((task) =>
+    affected.some((a) => a.id === task.asset),
+  );
+  const projected = campus.assets.some((a) => a.edit.recovery !== undefined);
+  const profile = campus.profile.map((p, i) => ({
+    ...p,
+    actual: campus.assets.reduce(
+      (sum, a) => sum + a.beforeProfile[i].actual,
+      0,
+    ),
+    projected: p.actual,
+  }));
   return (
     <>
       <div className="metric-panel">
-        <Metrics campus={campus} />
+        <Metrics campus={campus} projected={projected} />
       </div>
-      <SolarMap key={campus.id} campus={campus} />
-      <Panel
-        title="Generation profile"
-        extra={<span className="quiet">06:00–18:00</span>}
-      >
-        <ProfileChart data={campus.profile} />
-      </Panel>
-      <details className="disclosure">
-        <summary>Anomalies, maintenance and weather</summary>
-        <div className="equal-grid">
-          <Panel title="Recent anomalies">
-            <div className="event-list">
-              {campus.tasks.map((t) => {
-                const a = campus.assets.find((a) => a.id === t.asset)!;
-                const s = scenarios.find((s) => s.id === a.scenario)!;
-                return (
-                  <a key={a.id} href={"#/diagnostics/" + s.id + "/" + a.id}>
-                    <Activity size={17} className="coral" />
-                    <div>
-                      <strong>{s.name} pattern</strong>
-                      <small>
-                        {a.id} / {s.timeline[0].replace("|", " — ")}
-                      </small>
-                    </div>
-                    <ChevronRight size={14} />
-                  </a>
-                );
-              })}
-            </div>
-          </Panel>
-          <Panel title="Maintenance priorities">
-            <div className="event-list">
-              {campus.tasks.map((t) => (
-                <a href={"#/maintenance/" + t.asset} key={t.asset}>
-                  <Wrench size={17} className="amber" />
-                  <div>
-                    <strong>{t.title}</strong>
-                    <small>
-                      {t.asset} / {t.recoverable} kWh recoverable per day
-                    </small>
-                  </div>
-                  <Status text={t.priority} />
-                </a>
-              ))}
-            </div>
-          </Panel>
+      <section className="shift-summary">
+        <div>
+          <h2>
+            {affected.length} of {campus.assets.length} inverters flagged
+          </h2>
+          <p>
+            {priority
+              ? "First inspection: " + priority.asset + " · " + priority.title
+              : "No sustained anomaly needs inspection."}
+          </p>
         </div>
-        <div className="weather">
-          <CloudSun size={25} />
-          <strong>Illustrative weather</strong>
-          <span>{campus.weather}</span>
-          <span>{campus.temp} °C</span>
-          <span>Midday irradiance {campus.irradiance} W/m²</span>
-        </div>
-      </details>
+        <SmallLink page="maintenance" label="Review inspection queue" />
+      </section>
+      <SolarMap
+        key={campus.id}
+        campus={campus}
+        selectedId={asset.id}
+        onSelect={select}
+      />
+      <div className="overview-analysis">
+        <Panel title="Expected vs. actual generation">
+          <ProfileChart
+            data={profile.map((p) => ({ ...p, gap: [p.actual, p.expected] }))}
+            projected={projected}
+          />
+          <p className="fine">
+            Hourly AC energy · 06:00–18:00 Bangladesh time · synthetic replay.
+          </p>
+        </Panel>
+        <Panel title="Weather conditions" extra={<CloudSun size={22} />}>
+          <label className="weather-control">
+            Weather scenario
+            <select
+              aria-label="Weather scenario"
+              value={campus.settings.cloudier ? "cloud" : "original"}
+              onChange={(e) =>
+                configure({
+                  ...campus.settings,
+                  cloudier: e.target.value === "cloud",
+                })
+              }
+            >
+              <option value="original">Site replay</option>
+              <option value="cloud">Cloudy sky</option>
+            </select>
+          </label>
+          <dl className="weather-readings">
+            {[
+              ["Irradiance", format(weather.irradiance) + " W/m²"],
+              ["Module temperature", format(weather.moduleTemp) + " °C"],
+              ["Cloud cover", format(weather.cloudCover) + "%"],
+              ["Wind speed", format(weather.windSpeed) + " m/s"],
+            ].map(([n, v]) => (
+              <div key={n}>
+                <dt>{n}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="fine">
+            Simulated noon weather. Irradiance and module temperature set the
+            injected profile’s baseline. Cloud cover and wind provide context.
+          </p>
+        </Panel>
+      </div>
+
     </>
   );
 }
 
-function AssetDrawer({ asset, close }: { asset: Asset; close: () => void }) {
+function AssetDrawer({ asset, close }: { asset: SimAsset; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const reduce = useReducedMotion();
   useEffect(() => {
@@ -172,7 +220,7 @@ function AssetDrawer({ asset, close }: { asset: Asset; close: () => void }) {
         transition={{ duration: 0.18 }}
       >
         <div className="panel-heading">
-          <span className="quiet">Illustrative asset detail</span>
+          <span className="quiet">Inverter telemetry</span>
           <button
             className="icon-button"
             aria-label="Close asset detail"
@@ -188,18 +236,25 @@ function AssetDrawer({ asset, close }: { asset: Asset; close: () => void }) {
         <dl className="detail-list">
           <div>
             <dt>Expected daily generation</dt>
-            <dd>{asset.expected} kWh</dd>
+            <dd>{format(asset.expected)} kWh</dd>
           </div>
           <div>
-            <dt>Actual daily generation</dt>
-            <dd>{asset.actual} kWh</dd>
+            <dt>{asset.recovered ? "Projected" : "Actual"} daily generation</dt>
+            <dd>{format(asset.actual)} kWh</dd>
           </div>
           <div>
             <dt>Deviation</dt>
-            <dd>{asset.deviation}%</dd>
+            <dd>{format(asset.deviation)}%</dd>
           </div>
         </dl>
-        <ProfileChart data={asset.profile} />
+        <p>{asset.diagnosis.cause}</p>
+        <ProfileChart
+          data={asset.beforeProfile.map((p, i) => ({
+            ...p,
+            projected: asset.profile[i].actual,
+          }))}
+          projected={asset.edit.recovery !== undefined}
+        />
         <a
           href={"#/diagnostics/" + asset.scenario + "/" + asset.id}
           className="btn btn-primary"
@@ -210,7 +265,15 @@ function AssetDrawer({ asset, close }: { asset: Asset; close: () => void }) {
     </dialog>
   );
 }
-function Assets({ campus, detail }: { campus: Campus; detail: string }) {
+function Assets({
+  campus,
+  detail,
+  activeId,
+}: {
+  campus: SimCampus;
+  detail: string;
+  activeId: string;
+}) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("All statuses");
   const assets = campus.assets.filter(
@@ -272,8 +335,9 @@ function Assets({ campus, detail }: { campus: Campus; detail: string }) {
                   "Asset / array",
                   "Status",
                   "Expected",
-                  "Actual",
+                  campus.recovered ? "Output incl. projections" : "Actual",
                   "Deviation",
+                  "Finding",
                   "",
                 ].map((s, i) => (
                   <th key={i}>{s}</th>
@@ -282,7 +346,12 @@ function Assets({ campus, detail }: { campus: Campus; detail: string }) {
             </thead>
             <tbody>
               {assets.map((a) => (
-                <tr key={a.id}>
+                <tr
+                  key={a.id}
+                  className={
+                    a.id === activeId ? "selected-inverter" : undefined
+                  }
+                >
                   <td>
                     <a
                       id={"asset-" + a.id}
@@ -296,9 +365,10 @@ function Assets({ campus, detail }: { campus: Campus; detail: string }) {
                   <td>
                     <Status text={a.status} />
                   </td>
-                  <td>{a.expected} kWh</td>
-                  <td>{a.actual} kWh</td>
-                  <td>{a.deviation}%</td>
+                  <td>{format(a.expected)} kWh</td>
+                  <td>{format(a.actual)} kWh</td>
+                  <td>{format(a.deviation)}%</td>
+                  <td>{a.diagnosis.status}</td>
                   <td>
                     <a
                       className="icon-button"
@@ -331,392 +401,49 @@ function Assets({ campus, detail }: { campus: Campus; detail: string }) {
     </>
   );
 }
-function Diagnostics({
-  detail,
-  campus,
-  sourceAsset,
-}: {
-  detail: string;
-  campus: Campus;
-  sourceAsset: string;
-}) {
-  const s = scenarios.find((s) => s.id === detail) ?? scenarios[0];
-  const exampleCampus = campus.assets.some((a) => a.scenario === s.id)
-    ? campus
-    : campuses[0];
-  const asset =
-    exampleCampus.assets.find(
-      (a) => a.id === sourceAsset && a.scenario === s.id,
-    ) ?? exampleCampus.assets.find((a) => a.scenario === s.id)!;
-  return (
-    <>
-      <nav className="scenario-nav" aria-label="Demonstration scenarios">
-        {scenarios.map((c) => (
-          <a
-            key={c.id}
-            aria-current={s.id === c.id ? "true" : undefined}
-            href={"#/diagnostics/" + c.id}
-          >
-            {c.name}
-          </a>
-        ))}
-      </nav>
-      <div className="scenario-intro">
-        <div>
-          <span className="quiet">
-            Illustrative model output / {exampleCampus.name} / {asset.id}
-          </span>
-          <h2>{s.name}</h2>
-          <p>{s.summary}</p>
-        </div>
-        <Status text={s.status} />
-      </div>
-      <div className="overview-grid diagnostic-main">
-        <Panel title="Generation profile">
-          <ProfileChart data={asset.profile} />
-        </Panel>
-        <Panel title="Suspected cause">
-          <p>{s.cause}</p>
-          <h3 className="subhead">Recommended inspection</h3>
-          <p>{s.inspection}</p>
-          {s.id !== "healthy" ? (
-            <a className="btn btn-primary" href={"#/maintenance/" + asset.id}>
-              Open work order <ArrowRight size={16} />
-            </a>
-          ) : (
-            <SmallLink page={"assets/" + asset.id} label="View asset" />
-          )}
-        </Panel>
-      </div>
-      <details className="disclosure">
-        <summary>Diagnostic evidence and timeline</summary>
-        <div className="equal-grid">
-          <Panel title="Performance residual">
-            <ProfileChart data={asset.profile} residual />
-            <p className="fine">
-              Difference from expected output, as a percentage of expected
-              generation.
-            </p>
-          </Panel>
-          <Panel title="Supporting evidence">
-            <ul className="evidence">
-              {s.evidence.map((e) => (
-                <li key={e}>
-                  <CircleCheck size={17} />
-                  {e}
-                </li>
-              ))}
-            </ul>
-          </Panel>
-        </div>{" "}
-        <Panel title="Anomaly timeline">
-          <ol className="timeline">
-            {s.timeline.map((e) => {
-              const [time, event] = e.split("|");
-              return (
-                <li key={time}>
-                  <time>{time}</time>
-                  <strong>{event}</strong>
-                </li>
-              );
-            })}
-          </ol>
-        </Panel>
-      </details>
-    </>
-  );
-}
-function Finance({ campus: c }: { campus: Campus }) {
-  return (
-    <>
-      <section className="finance-lead">
-        <div>
-          <span className="quiet">Estimated recoverable value</span>
-          <h2>
-            {format(c.saving)} <small>BDT/day</small>
-          </h2>
-          <p>
-            Recovering {c.recoverable} kWh each operating day at an assumed
-            tariff of {c.tariff} BDT/kWh.
-          </p>
-        </div>
-        <div className="payback">
-          <Banknote size={24} />
-          <strong>{c.payback} days</strong>
-          <span>Illustrative simple payback</span>
-        </div>
-      </section>
-      <details className="disclosure">
-        <summary>Loss breakdown and financial assumptions</summary>
-        <div className="equal-grid">
-          <Panel title="Energy loss breakdown">
-            <div className="loss-total">
-              <strong>{c.shortfall} kWh</strong>
-              <span>Daily generation loss</span>
-            </div>
-            <div className="loss-bar" aria-hidden="true">
-              <i style={{ width: c.recoverablePercent + "%" }} />
-            </div>
-            <dl className="breakdown">
-              <div>
-                <dt>Estimated recoverable</dt>
-                <dd>{c.recoverable} kWh/day</dd>
-              </div>
-              <div>
-                <dt>Residual loss after maintenance</dt>
-                <dd>{c.remainingLoss} kWh/day</dd>
-              </div>
-            </dl>
-          </Panel>
-          <Panel title="Financial assumptions">
-            <dl className="breakdown">
-              <div>
-                <dt>Gross daily loss</dt>
-                <dd>{format(c.loss)} BDT</dd>
-              </div>
-              <div>
-                <dt>Assumed electricity tariff</dt>
-                <dd>{c.tariff} BDT/kWh</dd>
-              </div>
-              <div>
-                <dt>One-time maintenance cost</dt>
-                <dd>{format(c.cost)} BDT</dd>
-              </div>
-            </dl>
-            <p className="fine">
-              Each recovered kWh offsets one purchased kWh. Payback assumes
-              constant daily recovery and excludes tax, financing and downtime.
-            </p>
-          </Panel>
-        </div>
-      </details>
-      <Panel title="Maintenance prioritization">
-        <p className="fine">
-          Predefined inspection order by daily recoverable value.
-        </p>
-        <div className="saving-list">
-          {c.tasks.map((t) => (
-            <a key={t.asset} href={"#/maintenance/" + t.asset}>
-              <div>
-                <strong>{t.title}</strong>
-                <small>
-                  {t.asset} / {t.priority} priority
-                </small>
-              </div>
-              <div>
-                <strong>{format(t.saving)} BDT/day</strong>
-                <small>{t.recoverable} kWh/day recoverable</small>
-              </div>
-              <div>
-                <strong>{t.payback}-day payback</strong>
-                <small>{format(t.cost)} BDT service cost</small>
-              </div>
-              <ChevronRight size={16} />
-            </a>
-          ))}
-        </div>
-      </Panel>
-    </>
-  );
-}
-function Maintenance({
-  campus,
-  detail,
-  orders,
-  update,
-}: {
-  campus: Campus;
-  detail: string;
-  orders: Record<string, string>;
-  update: (id: string, value: string) => void;
-}) {
-  const [filter, setFilter] = useState("All states");
-  const selected = useRef<HTMLElement>(null);
-  useEffect(() => {
-    if (!detail) return;
-    const frame = requestAnimationFrame(() => {
-      selected.current?.focus({ preventScroll: true });
-      selected.current?.scrollIntoView({ block: "start" });
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [detail]);
-  const tasks = campus.tasks.filter(
-    (t) => filter === "All states" || (orders[t.asset] ?? t.state) === filter,
-  );
-  return (
-    <Panel
-      title="Inspection queue"
-      extra={
-        <label className="select-control">
-          <select
-            aria-label="Filter work orders"
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-          >
-            {["All states", "Open", "Scheduled", "Complete"].map((i) => (
-              <option key={i}>{i}</option>
-            ))}
-          </select>
-        </label>
-      }
-    >
-      <p className="fine">
-        Illustrative work orders. State changes last for this session and reset
-        on reload.
-      </p>
-      <div className="tasks">
-        {tasks.map((t) => (
-          <article
-            ref={t.asset === detail ? selected : undefined}
-            tabIndex={t.asset === detail ? -1 : undefined}
-            aria-label={t.title}
-            className={t.asset === detail ? "task selected" : "task"}
-            key={t.asset}
-          >
-            <div className="task-main">
-              <Status text={t.priority} />
-              <h3>{t.title}</h3>
-              <p>
-                {
-                  scenarios.find(
-                    (s) =>
-                      s.id ===
-                      campus.assets.find((a) => a.id === t.asset)?.scenario,
-                  )?.inspection
-                }
-              </p>
-              <a href={"#/assets/" + t.asset} className="text-link">
-                {t.asset}
-                <ChevronRight size={14} />
-              </a>
-            </div>
-            <div className="task-action">
-              <strong>{t.recoverable} kWh/day</strong>
-              <small>Estimated recovery</small>
-              <label>
-                Work order state
-                <select
-                  value={orders[t.asset] ?? t.state}
-                  onChange={(e) => update(t.asset, e.target.value)}
-                >
-                  {["Open", "Scheduled", "Complete"].map((s) => (
-                    <option key={s}>{s}</option>
-                  ))}
-                </select>
-              </label>
-            </div>
-          </article>
-        ))}
-      </div>
-      {tasks.length === 0 && (
-        <p className="empty" role="status">
-          No work orders in this state.
-        </p>
-      )}
-    </Panel>
-  );
-}
-function Architecture() {
-  const stages = [
-    {
-      icon: Sun,
-      name: "Estimate expected generation",
-      steps: [
-        [
-          "Generation and weather",
-          "Align planned AC power observations with irradiance and module temperature.",
-        ],
-        [
-          "Physics-informed baseline",
-          "Describe how available sunlight and temperature set plausible output.",
-        ],
-        [
-          "LightGBM estimation",
-          "Use the physical baseline and weather features to estimate expected AC power.",
-        ],
-      ],
-    },
-    {
-      icon: Cpu,
-      name: "Diagnose and prioritize",
-      steps: [
-        [
-          "Normalized residuals",
-          "Express the gap between observed and expected power relative to the baseline.",
-        ],
-        [
-          "Isolation Forest and temporal signatures",
-          "Score unusual residuals and compare their timing with suspected dust, shade and trip patterns.",
-        ],
-        [
-          "Financial decision support",
-          "Translate recoverable energy into assumed savings and payback for human review.",
-        ],
-      ],
-    },
-  ];
-  return (
-    <>
-      <div className="architecture-note">
-        <FlaskConical size={22} />
-        <p>
-          <strong>Phase 1 is a presentation prototype.</strong> Every chart,
-          prediction and recommendation comes from a predefined local scenario.
-          The two stages below describe future research.
-        </p>
-      </div>
-      <div className="pipeline">
-        {stages.map(({ icon: Icon, name, steps }, i) => (
-          <section className="pipeline-stage" key={name}>
-            <div className="stage-title">
-              <Icon size={25} />
-              <span>Planned stage {i + 1}</span>
-              <h2>{name}</h2>
-            </div>
-            <ol>
-              {steps.map(([n, d]) => (
-                <li key={n}>
-                  <strong>{n}</strong>
-                  <p>{d}</p>
-                </li>
-              ))}
-            </ol>
-            {i === 0 && <ArrowDown className="stage-arrow" size={19} />}
-          </section>
-        ))}
-      </div>
-      <Panel title="Research and review">
-        <p>
-          Proposed research dataset:{" "}
-          <a href="https://www.kaggle.com/datasets/anikannal/solar-power-generation-data">
-            Solar Power Generation Data by anikannal
-          </a>
-          . This prototype uses fictional campus fixtures only. A future pilot
-          would require validated measurements and a qualified operator to
-          review each proposed intervention.
-        </p>
-      </Panel>
-    </>
-  );
-}
-
 export default function Workspace({
   page,
   detail,
   sourceAsset,
-  campus,
+  campus: fixture,
   setCampus,
-  orders,
-  update,
+  session,
 }: {
   page: Page;
   detail: string;
   sourceAsset: string;
   campus: Campus;
   setCampus: (id: string) => void;
-  orders: Record<string, string>;
-  update: (id: string, value: string) => void;
+  session: Session;
 }) {
+  const settings = session.settings[fixture.id] ?? defaultFinance;
+  const campus = useMemo(
+    () => deriveCampus(fixture, session.edits, settings),
+    [fixture, session.edits, settings],
+  );
+  const linkedId =
+    page === "diagnostics"
+      ? sourceAsset || fixture.assets.find((a) => a.scenario === detail)?.id
+      : page === "assets" || page === "maintenance"
+        ? detail
+        : undefined;
+  const activeId = linkedId || session.selected[fixture.id];
+  const asset =
+    campus.assets.find((a) => a.id === activeId) ?? campus.assets[0];
+  // A deep link selects the same inverter when the operator returns to the twin.
+  useEffect(() => {
+    if (
+      linkedId &&
+      fixture.assets.some((a) => a.id === linkedId) &&
+      session.selected[fixture.id] !== linkedId
+    )
+      session.select(fixture.id, linkedId);
+  }, [fixture, linkedId, session]);
+  function selectAsset(id: string) {
+    session.select(fixture.id, id);
+    if (page === "diagnostics" && detail)
+      window.location.hash = "/diagnostics/asset/" + id;
+  }
   const [menu, setMenu] = useState(false);
   const reduce = useReducedMotion();
   const main = useRef<HTMLElement>(null);
@@ -724,7 +451,7 @@ export default function Workspace({
     main.current?.focus({ preventScroll: true });
   }, [page]);
   useEffect(() => setMenu(false), [page, detail]);
-  const sitePage = page !== "architecture" && page !== "diagnostics";
+  const sitePage = page !== "architecture" && page !== "datasets";
   return (
     <div className="workspace">
       <header className="work-head">
@@ -732,7 +459,9 @@ export default function Workspace({
         <div>
           <span className="demo-tag">
             <FlaskConical size={15} />
-            Static demo data
+            {page === "datasets"
+              ? "Local file analysis"
+              : "Demonstration workspace"}
           </span>
           <button
             className="icon-button mobile-menu"
@@ -747,7 +476,7 @@ export default function Workspace({
       </header>
       <aside id="site-nav" className={"side" + (menu ? " open" : "")}>
         <nav aria-label="Workspace navigation">
-          {(Object.keys(routeNames) as Page[]).map((key) => {
+          {destinations.map((key) => {
             const Icon = navIcons[key];
             return (
               <a
@@ -757,7 +486,7 @@ export default function Workspace({
                 onClick={() => setMenu(false)}
               >
                 <Icon size={18} />
-                {navLabels[key]}
+                {routeNames[key]}
               </a>
             );
           })}
@@ -808,32 +537,64 @@ export default function Workspace({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.15 }}
           >
-            {page === "overview" && <Overview campus={campus} />}
-            {page === "assets" && (
-              <Assets key={campus.id} campus={campus} detail={detail} />
-            )}
-            {page === "diagnostics" && (
-              <Diagnostics
-                detail={detail}
+            {page === "overview" && (
+              <Overview
                 campus={campus}
-                sourceAsset={sourceAsset}
+                asset={asset}
+                select={selectAsset}
+                configure={(next) => session.configure(fixture.id, next)}
               />
             )}
-            {page === "finance" && <Finance campus={campus} />}
-            {page === "maintenance" && (
-              <Maintenance
+            {page === "assets" && (
+              <Assets
                 key={campus.id}
                 campus={campus}
                 detail={detail}
-                orders={orders}
-                update={update}
+                activeId={asset.id}
+              />
+            )}
+            {page === "diagnostics" && (
+              <Diagnostics
+                campus={campus}
+                asset={asset}
+                select={selectAsset}
+                edit={(patch) => session.edit(asset.id, patch)}
+              />
+            )}
+            {page === "finance" && (
+              <>
+                <Finance
+                  campus={campus}
+                  assetId={asset.id}
+                  selectAsset={selectAsset}
+                  setSettings={(next) => session.configure(fixture.id, next)}
+                  setCost={(id, cost) => session.edit(id, { cost })}
+                />
+                <SmallLink page="maintenance" label="Manage work orders" />
+              </>
+            )}
+            {page === "maintenance" && (
+              <WorkOrders
+                key={campus.id}
+                campus={campus}
+                detail={detail}
+                orders={session.orders}
+                save={session.saveOrder}
               />
             )}
             {page === "architecture" && <Architecture />}
+            {page === "datasets" && (
+              <CsvAnalyzer
+                tariff={
+                  (settings.tariff * settings.selfUse) / 100 +
+                  settings.exportTariff * (1 - settings.selfUse / 100)
+                }
+              />
+            )}
           </motion.div>
           <div className="work-foot">
             <ListChecks size={14} />
-            Phase 1 prototype <span>/</span> BracU_O(n!)
+            Solar intelligence workspace <span>/</span> BracU_O(n!)
           </div>
         </div>
       </main>

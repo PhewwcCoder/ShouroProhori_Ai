@@ -1,0 +1,248 @@
+.model-path {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  list-style: none;
+  padding: 0;
+  gap: 18px;
+  margin: 12px 0 24px;
+}
+.model-path li {
+  min-width: 0;
+  border-top: 2px solid var(--blue-line);
+  padding-top: 15px;
+}
+.model-path svg {
+  color: var(--blue);
+}
+.model-path h3 {
+  margin: 9px 0 5px;
+  font-size: 15px;
+}
+.model-path p,
+.model-details p,
+.model-evidence {
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.model-details {
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.model-details summary {
+  color: var(--link);
+  font-weight: 650;
+  cursor: pointer;
+  padding: 4px 0;
+}
+.model-details p {
+  margin: 12px 0;
+}
+.model-details code,
+.csv-schema code {
+  overflow-wrap: anywhere;
+  font-family: var(--mono);
+  font-size: 0.9em;
+}
+.physics-lab {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 28px;
+  margin: 14px 0;
+}
+.physics-controls {
+  display: grid;
+  gap: 14px;
+}
+.model-slider span,
+.physics-result dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.model-slider span {
+  font-size: 14px;
+  font-weight: 650;
+}
+.model-slider output {
+  color: var(--blue);
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.model-slider input {
+  width: 100%;
+  accent-color: var(--blue);
+}
+.physics-result {
+  background: var(--raised);
+  padding: 20px;
+  border-radius: var(--radius);
+}
+.physics-result > span {
+  font-size: 14px;
+  color: var(--soft);
+}
+.physics-result > strong {
+  display: block;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 32px;
+  margin: 3px 0;
+}
+.physics-result > strong small {
+  font-size: 17px;
+}
+.physics-result meter {
+  width: 100%;
+  accent-color: var(--blue);
+}
+.physics-result dl {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  font-size: 13px;
+}
+.physics-result dd,
+.model-readings dd,
+.csv-schema dd {
+  margin: 0;
+}
+.physics-result dd,
+.model-readings dd {
+  font-variant-numeric: tabular-nums;
+}
+.model-split {
+  display: grid;
+  grid-template-columns: 3fr 1fr 1fr;
+  margin: 20px 0;
+}
+.model-split > div {
+  padding: 10px 8px;
+  border-top: 4px solid var(--blue);
+  background: var(--raised);
+}
+.model-split > div:nth-child(2) {
+  border-color: var(--orange-ink);
+  background: var(--solar-wash);
+}
+.model-split > div:nth-child(3) {
+  border-color: var(--ink);
+  background: var(--bg);
+}
+.model-split strong,
+.model-split small,
+.csv-file small {
+  display: block;
+}
+.model-split small,
+.csv-file small {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.model-details caption,
+.benchmark-table caption {
+  text-align: left;
+  padding: 12px 0;
+  color: var(--soft);
+  font-size: 14px;
+}
+.csv-inputs,
+.csv-report-head {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 18px 0;
+}
+.csv-report-head {
+  justify-content: space-between;
+}
+.csv-file {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 12px;
+  align-items: center;
+  padding: 16px;
+  border: 1px dashed var(--blue);
+  border-radius: var(--radius);
+  background: var(--map-paper);
+  font-size: 15px;
+  font-weight: 650;
+}
+.csv-file svg {
+  color: var(--blue);
+}
+.csv-file input {
+  grid-column: 1 / -1;
+  margin-top: 12px;
+  max-width: 100%;
+  color: var(--soft);
+  font-size: 13px;
+}
+.csv-file input::file-selector-button {
+  cursor: pointer;
+  border: 1px solid var(--blue-line);
+  background: var(--panel);
+  padding: 6px 12px;
+  border-radius: 4px;
+  color: var(--link);
+}
+.csv-schema div {
+  display: grid;
+  grid-template-columns: minmax(140px, 0.38fr) 1fr;
+  gap: 12px;
+  margin: 10px 0;
+  font-size: 14px;
+}
+.csv-error {
+  color: var(--critical);
+  font-weight: 650;
+}
+.model-readings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 36px;
+  margin: 18px 0;
+}
+.model-readings dt {
+  font-size: 13px;
+  color: var(--muted);
+}
+.model-readings dd {
+  margin-top: 3px;
+  font-family: var(--mono);
+  font-size: 19px;
+}
+.model-field {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.model-field select {
+  padding: 8px;
+  border: 1px solid var(--blue-line);
+  background: var(--panel);
+  border-radius: 4px;
+  color: var(--ink);
+}
+.model-evidence {
+  padding-left: 20px;
+}
+.model-export {
+  margin-top: 16px;
+}
+@media (max-width: 700px) {
+  .physics-lab {
+    grid-template-columns: 1fr;
+  }
+  .model-split {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .csv-schema div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}

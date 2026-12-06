@@ -8,6 +8,8 @@ import "./style.css";
 import Landing from "./Landing";
 import { campuses, routeNames, type Page } from "./data";
 
+import { useSession } from "./session";
+
 const Workspace = lazy(() => import("./Workspace"));
 function getPath() {
   return location.hash.replace(/^#\/?/, "").split("/");
@@ -15,7 +17,8 @@ function getPath() {
 function App() {
   const [[path, detail = "", sourceAsset = ""], setPath] = useState(getPath);
   const [campusId, setCampus] = useState(campuses[0].id);
-  const [orders, setOrders] = useState<Record<string, string>>({});
+
+  const session = useSession();
   const previous = useRef(path);
   useEffect(() => {
     const change = () => setPath(getPath());
@@ -42,10 +45,14 @@ function App() {
       : page === "assets" || page === "maintenance"
         ? detail
         : "";
+  const legacyScenario = page === "diagnostics" && !sourceAsset && detail;
+  const currentSite = campuses.find(c => c.id === campusId)!;
+  const referenceSite = legacyScenario && !currentSite.assets.some(a => a.scenario === legacyScenario)
+    ? campuses.find(c => c.assets.some(a => a.scenario === legacyScenario)) : undefined;
   const linkedCampus = assetId
     ? campuses.find((c) => c.assets.some((a) => a.id === assetId))
-    : undefined;
-  const campus = linkedCampus ?? campuses.find((c) => c.id === campusId)!;
+    : referenceSite;
+  const campus = linkedCampus ?? currentSite;
   useEffect(() => {
     if (linkedCampus) setCampus(linkedCampus.id);
   }, [linkedCampus]);
@@ -70,15 +77,12 @@ function App() {
           }
         >
           <Workspace
+            session={session}
             page={page}
             detail={detail}
             sourceAsset={sourceAsset}
             campus={campus}
             setCampus={setCampus}
-            orders={orders}
-            update={(id, state) =>
-              setOrders((old) => ({ ...old, [id]: state }))
-            }
           />
         </Suspense>
       ) : (

@@ -1,6 +1,8 @@
 import {
   Area,
   Bar,
+  Cell,
+  ReferenceLine,
   CartesianGrid,
   ComposedChart,
   Line,
@@ -10,15 +12,22 @@ import {
   YAxis,
 } from "recharts";
 import { useReducedMotion } from "motion/react";
-import type { Point } from "./data";
+import { RESIDUAL_THRESHOLD } from "./analysis";
+import { format, type Point } from "./data";
 
-type Sample = Point & { normalized?: number };
+type Sample = Point & {
+  normalized?: number | null;
+  projected?: number;
+  anomaly?: boolean;
+};
 export default function ProfileChart({
   data,
   residual = false,
+  projected = false,
 }: {
   data: Sample[];
   residual?: boolean;
+  projected?: boolean;
 }) {
   const reduce = useReducedMotion();
   const title = residual ? "Normalized residual (%)" : "Hourly energy (kWh)";
@@ -31,6 +40,9 @@ export default function ProfileChart({
             <span className="legend expected">Expected</span>
             <span className="legend actual">Actual</span>
             <span className="legend loss">Loss</span>
+            {projected && (
+              <span className="legend projected">After recovery</span>
+            )}
           </div>
         )}
       </div>
@@ -70,11 +82,19 @@ export default function ProfileChart({
                   <div className="chart-tooltip">
                     <strong>{p.time} (UTC+6)</strong>
                     {residual ? (
-                      <span>Residual {p.normalized}%</span>
+                      <span>
+                        Residual{" "}
+                        {p.normalized == null
+                          ? "unavailable"
+                          : format(p.normalized) + "%"}
+                      </span>
                     ) : (
                       <>
-                        <span>Expected {p.expected} kWh</span>
-                        <span>Actual {p.actual} kWh</span>
+                        <span>Expected {format(p.expected)} kWh</span>
+                        <span>Actual {format(p.actual)} kWh</span>
+                        {p.projected != null && (
+                          <span>Projected {format(p.projected)} kWh</span>
+                        )}
                       </>
                     )}
                   </div>
@@ -82,13 +102,33 @@ export default function ProfileChart({
               }}
             />
             {residual ? (
-              <Bar
-                dataKey="normalized"
-                fill="var(--critical)"
-                maxBarSize={23}
-                isAnimationActive={!reduce}
-                animationDuration={200}
-              />
+              <>
+                <ReferenceLine
+                  y={RESIDUAL_THRESHOLD}
+                  stroke="var(--orange-ink)"
+                  strokeDasharray="5 3"
+                />
+                <Bar
+                  dataKey="normalized"
+                  fill="var(--critical)"
+                  maxBarSize={23}
+                  isAnimationActive={!reduce}
+                  animationDuration={200}
+                >
+                  {data.map((p) => (
+                    <Cell
+                      key={p.time}
+                      fill={
+                        p.anomaly
+                          ? "var(--critical)"
+                          : (p.normalized ?? 0) <= RESIDUAL_THRESHOLD
+                            ? "var(--orange-ink)"
+                            : "var(--blue)"
+                      }
+                    />
+                  ))}
+                </Bar>
+              </>
             ) : (
               <>
                 <Area
@@ -117,6 +157,17 @@ export default function ProfileChart({
                   isAnimationActive={!reduce}
                   animationDuration={250}
                 />
+                {projected && (
+                  <Line
+                    dataKey="projected"
+                    name="After recovery"
+                    stroke="var(--healthy)"
+                    strokeDasharray="3 2"
+                    dot={false}
+                    strokeWidth={3}
+                    isAnimationActive={false}
+                  />
+                )}
               </>
             )}
           </ComposedChart>
@@ -135,6 +186,7 @@ export default function ProfileChart({
                   <>
                     <th>Expected (kWh)</th>
                     <th>Actual (kWh)</th>
+                    {projected && <th>Projected (kWh)</th>}
                   </>
                 )}
               </tr>
@@ -144,11 +196,16 @@ export default function ProfileChart({
                 <tr key={p.time}>
                   <td>{p.time}</td>
                   {residual ? (
-                    <td>{p.normalized}</td>
+                    <td>
+                      {p.normalized == null
+                        ? "Unavailable"
+                        : format(p.normalized)}
+                    </td>
                   ) : (
                     <>
-                      <td>{p.expected}</td>
-                      <td>{p.actual}</td>
+                      <td>{format(p.expected)}</td>
+                      <td>{format(p.actual)}</td>
+                      {projected && <td>{format(p.projected ?? p.actual)}</td>}
                     </>
                   )}
                 </tr>

@@ -22,7 +22,7 @@ export function DemoLink() {
   );
 }
 
-export function Metrics({ campus }: { campus: Campus }) {
+export function Metrics({ campus, projected = false }: { campus: Campus; projected?: boolean }) {
   const entries = [
     {
       label: "Expected generation",
@@ -32,21 +32,21 @@ export function Metrics({ campus }: { campus: Campus }) {
       tone: "amber",
     },
     {
-      label: "Actual generation",
+      label: projected ? "Projected generation" : "Actual generation",
       value: campus.actual,
       unit: "kWh",
       icon: Zap,
       tone: "mint",
     },
     {
-      label: "Performance shortfall",
-      value: campus.percent,
-      unit: "%",
+      label: projected ? "Remaining shortfall" : "Energy shortfall",
+      value: campus.shortfall,
+      unit: "kWh",
       icon: TrendingDown,
       tone: "coral",
     },
     {
-      label: "Estimated daily loss",
+      label: "Cost of shortfall",
       value: campus.loss,
       unit: "BDT",
       icon: Banknote,
@@ -91,9 +91,9 @@ export function Panel({
   );
 }
 export function Status({ text }: { text: string }) {
-  const tone = ["Inspect first", "High"].includes(text)
+  const tone = ["Inspect first", "High", "Critical", "Inverter interruption"].includes(text)
     ? "coral"
-    : ["Review", "Watch", "Medium"].includes(text)
+    : ["Review", "Watch", "Medium", "Unavailable", "Persistent loss", "Localized loss", "Inconclusive"].includes(text)
       ? "amber"
       : "mint";
   return (

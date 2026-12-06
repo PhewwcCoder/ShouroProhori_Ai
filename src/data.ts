@@ -10,8 +10,9 @@ export const routeNames = {
   overview: "Command center",
   assets: "Asset monitoring",
   diagnostics: "AI diagnostics",
-  finance: "Financial intelligence",
+  finance: "Recovery & savings",
   maintenance: "Maintenance",
-  architecture: "How it works",
+  architecture: "Model & validation",
+  datasets: "Dataset analyzer",
 };
 export type Page = keyof typeof routeNames;

@@ -8,7 +8,7 @@ export default function Landing() {
         <div className="container nav-inner">
           <Brand />
           <a className="text-link" href="#/architecture">
-            How it works <ArrowRight size={15} />
+            About the AI <ArrowRight size={15} />
           </a>
         </div>
       </header>
@@ -26,7 +26,7 @@ export default function Landing() {
           <div className="container hero-inner">
             <div className="hero-copy">
               <span className="prototype">
-                <FlaskConical size={14} /> Phase 1 static demo
+                <FlaskConical size={14} /> Interactive campus demo
               </span>
               <h1>
                 Every watt
@@ -36,8 +36,7 @@ export default function Landing() {
                 </span>
               </h1>
               <p>
-                See where solar output falls short, what to inspect, and what a
-                repair could save.
+                Delta Campus lost 72 kWh in one demo day. Trace the shortfall to an inverter and test a maintenance plan worth a projected 600 BDT a day.
               </p>
               <div className="hero-actions">
                 <DemoLink />
